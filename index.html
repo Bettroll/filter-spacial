@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Filter Spasial Lanjutan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a202c; /* Dark background */
+            color: #e2e8f0; /* Light text */
+        }
+        .container-box {
+            background-color: #2d3748; /* Darker box background */
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.25);
+            border: 1px solid #4a5568;
+        }
+        .matrix-container {
+            display: grid;
+            gap: 6px;
+        }
+        .matrix-cell {
+            background-color: #4a5568; /* Cell background */
+            border: 1px solid #718096;
+            padding: 0.75rem;
+            text-align: center;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 0.9rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+        .matrix-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .kernel-cell {
+            background-color: #4c51bf; /* Blue for kernel */
+            border-color: #6366f1;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .highlighted {
+            border: 3px solid #f6e05e; /* Yellow highlight */
+            background-color: #ecc94b;
+            color: #1a202c;
+            box-shadow: 0 0 15px rgba(252, 211, 77, 0.5);
+        }
+        .info-box {
+            background-color: #2d3748;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid #4a5568;
+        }
+        /* Custom file input styling */
+        .custom-file-input::-webkit-file-upload-button {
+            visibility: hidden;
+        }
+        .custom-file-input::before {
+            content: 'Pilih Gambar';
+            display: inline-block;
+            background: #4c51bf;
+            color: white;
+            border: 1px solid #3d429f;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            outline: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .custom-file-input:hover::before {
+            background: #6366f1;
+        }
+        .label-style {
+            color: #cbd5e1;
+        }
+        .input-style {
+            background-color: #4a5568;
+            border-color: #6366f1;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto space-y-12">
+        <div class="text-center">
+            <h1 class="text-5xl sm:text-6xl font-extrabold text-white mb-4 drop-shadow-lg">✨ Kalkulator Filter Spasial ✨</h1>
+            <p class="text-lg text-gray-400">Visualisasi interaktif untuk berbagai jenis filter citra.</p>
+        </div>
+
+        <div class="container-box">
+            <div class="mb-8">
+                <label for="filter-select" class="block text-sm font-medium label-style mb-3">Pilih Jenis Filter:</label>
+                <select id="filter-select" class="w-full sm:w-1/2 p-3 input-style rounded-xl shadow-inner focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <option value="mean">1. Rata-rata (Spasial / Low-pass)</option>
+                    <option value="high-pass">2. High-pass</option>
+                    <option value="high-boost">3. High-boost</option>
+                    <option value="median">4. Median</option>
+                    <option value="prewitt">5. Prewitt Edge Detection</option>
+                    <option value="sobel">6. Sobel Edge Detection</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="p-8 bg-gray-700 border border-gray-600 rounded-3xl space-y-6 shadow-xl">
+                    <h2 class="text-2xl font-semibold text-white">Opsi 1: Input Gambar</h2>
+                    <p class="text-gray-400 text-sm">Unggah gambar. Klik 1x pada piksel untuk melihat perhitungan.</p>
+                    <input type="file" id="image-upload" class="custom-file-input block w-full text-sm text-slate-300">
+                </div>
+
+                <div class="p-8 bg-gray-700 border border-gray-600 rounded-3xl space-y-6 shadow-xl">
+                    <h2 class="text-2xl font-semibold text-white">Opsi 2: Input Acak & Edit</h2>
+                    <p class="text-gray-400 text-sm">Klik 2x pada piksel untuk mengedit nilainya.</p>
+                    <div class="flex items-center space-x-6">
+                        <div class="flex-1">
+                            <label for="rows" class="block text-sm font-medium label-style">Baris:</label>
+                            <input type="number" id="rows" value="5" min="1" class="mt-2 block w-full rounded-lg input-style shadow-inner p-2 focus:ring focus:ring-indigo-400 focus:ring-opacity-50">
+                        </div>
+                        <div class="flex-1">
+                            <label for="cols" class="block text-sm font-medium label-style">Kolom:</label>
+                            <input type="number" id="cols" value="5" min="1" class="mt-2 block w-full rounded-lg input-style shadow-inner p-2 focus:ring focus:ring-indigo-400 focus:ring-opacity-50">
+                        </div>
+                    </div>
+                    <button id="generate-matrix" class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">Buat Matriks</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="analysis-section" class="container-box hidden">
+            <h2 class="text-3xl font-bold text-white mb-8 text-center">Hasil Analisis</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div>
+                    <h3 class="text-xl font-semibold text-gray-300 mb-4">Matriks Asli (f):</h3>
+                    <div id="original-matrix" class="matrix-container"></div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-gray-300 mb-4">Matriks Hasil Filter (g):</h3>
+                    <div id="filtered-matrix" class="matrix-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="detail-section" class="container-box hidden">
+            <h2 class="text-3xl font-bold text-white mb-8 text-center">Jejak Perhitungan Detail 🚀</h2>
+            <div class="info-box space-y-6">
+                <h3 id="calculation-title" class="text-lg font-semibold text-indigo-400"></h3>
+                <div id="calculation-step" class="flex flex-col sm:flex-row sm:items-center space-y-6 sm:space-y-0 sm:space-x-8">
+                    <div id="kernel-context-matrix" class="matrix-container flex-1"></div>
+                    <div id="calculation-formula" class="flex-1 text-sm bg-gray-800 p-6 rounded-xl border border-gray-700 text-gray-300"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageUpload = document.getElementById('image-upload');
+            const generateMatrixBtn = document.getElementById('generate-matrix');
+            const rowsInput = document.getElementById('rows');
+            const colsInput = document.getElementById('cols');
+            const originalMatrixDiv = document.getElementById('original-matrix');
+            const filteredMatrixDiv = document.getElementById('filtered-matrix');
+            const analysisSection = document.getElementById('analysis-section');
+            const detailSection = document.getElementById('detail-section');
+            const calculationTitle = document.getElementById('calculation-title');
+            const kernelContextMatrixDiv = document.getElementById('kernel-context-matrix');
+            const calculationFormulaDiv = document.getElementById('calculation-formula');
+            const filterSelect = document.getElementById('filter-select');
+
+            let originalData = [];
+            let filteredData = [];
+            let matrixSize = { rows: 0, cols: 0 };
+            let currentFilter = 'mean';
+
+            // Function to generate a random matrix from 0-255
+            function generateRandomMatrix(rows, cols) {
+                const matrix = [];
+                for (let i = 0; i < rows; i++) {
+                    const row = [];
+                    for (let j = 0; j < cols; j++) {
+                        row.push(Math.floor(Math.random() * 256));
+                    }
+                    matrix.push(row);
+                }
+                return matrix;
+            }
+
+            // Function to render the matrix display
+            function renderMatrix(container, data, isOriginal = false) {
+                container.innerHTML = '';
+                if (!data || data.length === 0) return;
+                const rows = data.length;
+                const cols = data[0].length;
+                container.style.gridTemplateColumns = `repeat(${cols}, minmax(60px, 1fr))`;
+                container.dataset.rows = rows;
+                container.dataset.cols = cols;
+
+                for (let i = 0; i < rows; i++) {
+                    for (let j = 0; j < cols; j++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'matrix-cell relative';
+                        cell.dataset.row = i;
+                        cell.dataset.col = j;
+                        const value = data[i][j];
+                        
+                        cell.textContent = value !== null ? value : '?';
+
+                        if (value !== null) {
+                            const grayValue = 255 - value; // Invert for dark theme
+                            cell.style.backgroundColor = `rgb(${grayValue}, ${grayValue}, ${grayValue})`;
+                            cell.style.color = value > 128 ? 'white' : 'black';
+                        } else {
+                            cell.style.backgroundColor = '#4a5568';
+                            cell.style.color = '#e2e8f0';
+                        }
+                        
+                        if (isOriginal) {
+                            cell.onclick = () => showCalculation(i, j);
+                        }
+                        container.appendChild(cell);
+                    }
+                }
+            }
+
+            // Function to start the analysis process
+            function startAnalysis(data) {
+                originalData = data;
+                matrixSize.rows = data.length;
+                matrixSize.cols = data[0].length;
+                renderMatrix(originalMatrixDiv, originalData, true);
+                
+                filteredData = Array.from({ length: matrixSize.rows }, () => Array(matrixSize.cols).fill(null));
+                renderMatrix(filteredMatrixDiv, filteredData);
+                
+                analysisSection.classList.remove('hidden');
+                detailSection.classList.add('hidden');
+            }
+
+            // Function to show the detailed calculation
+            function showCalculation(row, col) {
+                document.querySelectorAll('.matrix-cell.highlighted').forEach(cell => cell.classList.remove('highlighted'));
+                
+                const selectedOriginalCell = originalMatrixDiv.querySelector(`[data-row='${row}'][data-col='${col}']`);
+                if (selectedOriginalCell) selectedOriginalCell.classList.add('highlighted');
+                
+                const selectedFilteredCell = filteredMatrixDiv.querySelector(`[data-row='${row}'][data-col='${col}']`);
+                if (selectedFilteredCell) selectedFilteredCell.classList.add('highlighted');
+
+                detailSection.classList.remove('hidden');
+                calculationTitle.textContent = `Perhitungan Kernel untuk g(${row},${col})`;
+
+                const neighborhood = [];
+                for (let i = -1; i <= 1; i++) {
+                    for (let j = -1; j <= 1; j++) {
+                        const r = row + i;
+                        const c = col + j;
+                        const value = (r >= 0 && r < matrixSize.rows && c >= 0 && c < matrixSize.cols) ? originalData[r][c] : null;
+                        neighborhood.push(value);
+                    }
+                }
+
+                kernelContextMatrixDiv.innerHTML = '';
+                const kernelContainerRows = 3;
+                const kernelContainerCols = 3;
+                kernelContextMatrixDiv.style.gridTemplateColumns = `repeat(${kernelContainerCols}, minmax(60px, 1fr))`;
+                for (let i = 0; i < kernelContainerRows; i++) {
+                    for (let j = 0; j < kernelContainerCols; j++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'matrix-cell kernel-cell';
+                        const value = neighborhood[i * 3 + j];
+                        cell.textContent = value !== null ? value : '-'; 
+                        if (i === 1 && j === 1) {
+                             cell.classList.add('highlighted');
+                        }
+                        kernelContextMatrixDiv.appendChild(cell);
+                    }
+                }
+
+                let filteredValue;
+                let formulaHtml = '';
+                const validValues = neighborhood.filter(v => v !== null);
+
+                if (currentFilter === 'mean') {
+                    const sum = validValues.reduce((acc, val) => acc + val, 0);
+                    filteredValue = sum / validValues.length;
+                    formulaHtml += `<span>Perhitungan:</span><br>`;
+                    formulaHtml += `<span>g(${row},${col}) = (${validValues.join(' + ')}) / ${validValues.length}</span><br>`;
+                    formulaHtml += `<span>= (${sum} / ${validValues.length}) = ${filteredValue.toFixed(2)}</span><br>`;
+                    formulaHtml += `<span>= ${Math.round(filteredValue)}</span>`;
+                } else if (currentFilter === 'high-pass') {
+                    const highPassKernel = [-1, -1, -1, -1, 8, -1, -1, -1, -1];
+                    let sum = 0;
+                    let formulaStr = '';
+                    for (let i = 0; i < neighborhood.length; i++) {
+                        const val = neighborhood[i] !== null ? neighborhood[i] : originalData[row][col];
+                        const coeff = highPassKernel[i];
+                        sum += val * coeff;
+                        formulaStr += `(${val} &times; ${coeff})`;
+                        if (i < neighborhood.length - 1) formulaStr += ' + ';
+                    }
+                    filteredValue = sum;
+                    formulaHtml += `<span>Perhitungan:</span><br>`;
+                    formulaHtml += `<span>g(${row},${col}) = ${formulaStr}</span><br>`;
+                    formulaHtml += `<span>= ${sum}</span><br>`;
+                    formulaHtml += `<span>= ${Math.round(Math.max(0, Math.min(255, sum)))}</span>`;
+                } else if (currentFilter === 'high-boost') {
+                    const A = 2;
+                    const highPassKernel = [-1, -1, -1, -1, 8, -1, -1, -1, -1];
+                    const highPassValue = neighborhood.reduce((acc, val, index) => {
+                        const pixelValue = val !== null ? val : originalData[row][col];
+                        return acc + pixelValue * highPassKernel[index];
+                    }, 0);
+                    const center = originalData[row][col];
+                    filteredValue = (A - 1) * center + highPassValue;
+                    formulaHtml += `<span>Perhitungan:</span><br>`;
+                    formulaHtml += `<span>g(${row},${col}) = (A - 1) &times; f(${row},${col}) + g_highpass(${row},${col})</span><br>`;
+                    formulaHtml += `<span>= (${A} - 1) &times; ${center} + (${highPassValue})</span><br>`;
+                    formulaHtml += `<span>= ${1} &times; ${center} + ${highPassValue}</span><br>`;
+                    formulaHtml += `<span>= ${center + highPassValue}</span><br>`;
+                    formulaHtml += `<span>= ${Math.round(Math.max(0, Math.min(255, filteredValue)))}</span>`;
+                } else if (currentFilter === 'median') {
+                    const sortedValues = [...validValues].sort((a, b) => a - b);
+                    filteredValue = sortedValues[Math.floor(sortedValues.length / 2)];
+                    formulaHtml += `<span>Perhitungan:</span><br>`;
+                    formulaHtml += `<span>Nilai dalam jendela: [${validValues.join(', ')}]</span><br>`;
+                    formulaHtml += `<span>Diurutkan: [${sortedValues.join(', ')}]</span><br>`;
+                    formulaHtml += `<span>Nilai median (tengah): ${filteredValue}</span>`;
+                } else if (currentFilter === 'prewitt') {
+                    const Gx = [
+                        [-1, -1, -1],
+                        [0, 0, 0],
+                        [1, 1, 1]
+                    ];
+                    const Gy = [
+                        [-1, 0, 1],
+                        [-1, 0, 1],
+                        [-1, 0, 1]
+                    ];
+                    let sumGx = 0;
+                    let sumGy = 0;
+                    for (let ki = -1; ki <= 1; ki++) {
+                        for (let kj = -1; kj <= 1; kj++) {
+                            const r = row + ki;
+                            const c = col + kj;
+                            if (r >= 0 && r < matrixSize.rows && c >= 0 && c < matrixSize.cols) {
+                                sumGx += originalData[r][c] * Gx[ki + 1][kj + 1];
+                                sumGy += originalData[r][c] * Gy[ki + 1][kj + 1];
+                            }
+                        }
+                    }
+                    filteredValue = Math.sqrt(sumGx * sumGx + sumGy * sumGy);
+                    formulaHtml += `<span>Perhitungan:</span><br>`;
+                    formulaHtml += `<span>$G_x = ${sumGx}$</span><br>`;
+                    formulaHtml += `<span>$G_y = ${sumGy}$</span><br>`;
+                    formulaHtml += `<span>$g(${row},${col}) = \\sqrt{G_x^2 + G_y^2}$</span><br>`;
+                    formulaHtml += `<span>$= \\sqrt{${sumGx*sumGx} + ${sumGy*sumGy}}$</span><br>`;
+                    formulaHtml += `<span>$= ${Math.round(filteredValue)}</span>`;
+                } else if (currentFilter === 'sobel') {
+                    const Gx = [
+                        [-1, -2, -1],
+                        [0, 0, 0],
+                        [1, 2, 1]
+                    ];
+                    const Gy = [
+                        [-1, 0, 1],
+                        [-2, 0, 2],
+                        [-1, 0, 1]
+                    ];
+                    let sumGx = 0;
+                    let sumGy = 0;
+                    for (let ki = -1; ki <= 1; ki++) {
+                        for (let kj = -1; kj <= 1; kj++) {
+                            const r = row + ki;
+                            const c = col + kj;
+                            if (r >= 0 && r < matrixSize.rows && c >= 0 && c < matrixSize.cols) {
+                                sumGx += originalData[r][c] * Gx[ki + 1][kj + 1];
+                                sumGy += originalData[r][c] * Gy[ki + 1][kj + 1];
+                            }
+                        }
+                    }
+                    filteredValue = Math.sqrt(sumGx * sumGx + sumGy * sumGy);
+                    formulaHtml += `<span>Perhitungan:</span><br>`;
+                    formulaHtml += `<span>$G_x = ${sumGx}$</span><br>`;
+                    formulaHtml += `<span>$G_y = ${sumGy}$</span><br>`;
+                    formulaHtml += `<span>$g(${row},${col}) = \\sqrt{G_x^2 + G_y^2}$</span><br>`;
+                    formulaHtml += `<span>$= \\sqrt{${sumGx*sumGx} + ${sumGy*sumGy}}$</span><br>`;
+                    formulaHtml += `<span>$= ${Math.round(filteredValue)}</span>`;
+                }
+                
+                filteredData[row][col] = Math.max(0, Math.min(255, Math.round(filteredValue)));
+                renderMatrix(filteredMatrixDiv, filteredData);
+
+                const reSelectedFilteredCell = filteredMatrixDiv.querySelector(`[data-row='${row}'][data-col='${col}']`);
+                if (reSelectedFilteredCell) reSelectedFilteredCell.classList.add('highlighted');
+                
+                calculationFormulaDiv.innerHTML = formulaHtml;
+            }
+
+            // Event listeners
+            generateMatrixBtn.addEventListener('click', () => {
+                const rows = parseInt(rowsInput.value);
+                const cols = parseInt(colsInput.value);
+                if (rows > 0 && cols > 0) {
+                    const data = generateRandomMatrix(rows, cols);
+                    startAnalysis(data);
+                } else {
+                    const modal = document.createElement('div');
+                    modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex justify-center items-center';
+                    modal.innerHTML = `
+                        <div class="bg-gray-800 p-8 rounded-lg shadow-xl text-center border-2 border-indigo-500">
+                            <h3 class="text-xl font-bold text-white mb-4">Peringatan ⚠️</h3>
+                            <p class="text-gray-300">Baris dan Kolom harus lebih besar dari 0.</p>
+                            <button class="mt-6 px-6 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition duration-300" onclick="this.closest('.fixed').remove()">Tutup</button>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                }
+            });
+
+            imageUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            ctx.drawImage(img, 0, 0, img.width, img.height);
+                            const imageData = ctx.getImageData(0, 0, img.width, img.height);
+                            const data = [];
+                            const grayData = [];
+                            for (let i = 0; i < imageData.data.length; i += 4) {
+                                const gray = Math.round(0.2126 * imageData.data[i] + 0.7152 * imageData.data[i + 1] + 0.0722 * imageData.data[i + 2]);
+                                grayData.push(gray);
+                            }
+                            const matrixRows = img.height;
+                            const matrixCols = img.width;
+                            for (let i = 0; i < matrixRows; i++) {
+                                const row = [];
+                                for (let j = 0; j < matrixCols; j++) {
+                                    row.push(grayData[i * matrixCols + j]);
+                                }
+                                data.push(row);
+                            }
+                            startAnalysis(data);
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            filterSelect.addEventListener('change', (e) => {
+                currentFilter = e.target.value;
+                if (originalData.length > 0) {
+                    startAnalysis(originalData);
+                }
+            });
+            
+            // Initial state
+            const initialData = generateRandomMatrix(rowsInput.value, colsInput.value);
+            startAnalysis(initialData);
+        });
+    </script>
+</body>
+</html>
